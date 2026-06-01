@@ -30,12 +30,14 @@ export default function App() {
     }
     loadData();
   }, []);
-
-  useEffect(() => {
+  // Adjust state during render when location changes, avoiding cascading render warnings
+  const [prevLocation, setPrevLocation] = useState(location);
+  if (location !== prevLocation) {
+    setPrevLocation(location);
     if (location.pathname === "/" && location.state?.fromNews) {
       setPublicTab("news");
     }
-  }, [location]);
+  }
 
   const handleSaveData = async (updatedData) => {
     try {
@@ -109,7 +111,7 @@ export default function App() {
     { id: "ashes", label: "The Ashes" }
   ];
 
-  const HomePage = () => (
+  const homePageElement = (
     <>
       {/* Admin banner */}
       {isAdmin && (
@@ -210,7 +212,7 @@ export default function App() {
       {/* Main Content */}
       <main style={{ flex: 1, maxWidth: 1200, width: "100%", margin: "0 auto", padding: "32px 24px" }}>
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={homePageElement} />
           <Route path="/news/:slug" element={<NewsDetail newsList={data.news} />} />
         </Routes>
       </main>
