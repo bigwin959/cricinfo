@@ -1,5 +1,20 @@
 import { Link } from "react-router-dom";
-import { Calendar, ArrowRight, Search } from "lucide-react";
+
+const getLink = (article) => {
+  if (article.slug) return `/news/${article.slug}`;
+  if (article.redirectUrl && article.redirectUrl.trim()) return article.redirectUrl;
+  return null;
+};
+const isExternal = (article) =>
+  !article.slug && article.redirectUrl && article.redirectUrl.trim();
+
+const Wrap = ({ article, children, style }) => {
+  const href = getLink(article);
+  if (!href) return <div style={style}>{children}</div>;
+  if (isExternal(article))
+    return <a href={href} target="_blank" rel="noreferrer" style={{ ...style, textDecoration: "none", color: "inherit" }}>{children}</a>;
+  return <Link to={href} style={{ ...style, textDecoration: "none", color: "inherit" }}>{children}</Link>;
+};
 
 export default function NewsSection({ newsList }) {
   if (!newsList || newsList.length === 0) return null;
@@ -7,21 +22,6 @@ export default function NewsSection({ newsList }) {
   const firstNews = newsList[0];
   const restNews = newsList.slice(1);
 
-  const getLink = (article) => {
-    if (article.slug) return `/news/${article.slug}`;
-    if (article.redirectUrl && article.redirectUrl.trim()) return article.redirectUrl;
-    return null;
-  };
-  const isExternal = (article) =>
-    !article.slug && article.redirectUrl && article.redirectUrl.trim();
-
-  const Wrap = ({ article, children, style }) => {
-    const href = getLink(article);
-    if (!href) return <div style={style}>{children}</div>;
-    if (isExternal(article))
-      return <a href={href} target="_blank" rel="noreferrer" style={{ ...style, textDecoration: "none", color: "inherit" }}>{children}</a>;
-    return <Link to={href} style={{ ...style, textDecoration: "none", color: "inherit" }}>{children}</Link>;
-  };
 
   /* ── Shared Styles ── */
   const card = {
@@ -119,7 +119,7 @@ export default function NewsSection({ newsList }) {
 
         {/* ── Left Column: Article Cards ── */}
         <div style={{ flex: 1, minWidth: 0 }}>
-          {restNews.map((article, idx) => (
+          {restNews.map((article) => (
             <Wrap key={article.id} article={article} style={{ display: "block", marginBottom: 28 }}>
               <div style={{ ...card, display: "flex", flexDirection: "row" }}>
                 {/* Image Left */}

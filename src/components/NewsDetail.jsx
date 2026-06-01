@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   Clock,
   ChevronRight,
-  TrendingUp,
   User,
 } from "lucide-react";
 
